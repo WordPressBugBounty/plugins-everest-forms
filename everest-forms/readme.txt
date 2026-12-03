@@ -4,7 +4,7 @@ Tags: contact form, custom form, form builder, forms, survey
 Requires at least: 5.5
 Tested up to: 7.1.3
 Requires PHP: 7.2
-Stable tag: 3.6.6
+Stable tag: 3.6.7
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -348,6 +348,17 @@ Yes you can! Join in on our [GitHub repository](https://github.com/wpeverest/eve
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/f788d7f0-ea8a-4fd5-bcae-81a5d09a476c)
 
 == Changelog ==
+
+= 3.6.7       - 02-12-2026
+* Fix 		  - Improved security of form-migrator notice handling.
+* Fix 		  - Improved security of form rendering.
+* Fix 		  - Improved security of remote request handling.
+* Fix 		  - Improved security of temporary uploads.
+* Fix 		  - Give each uploaded file a unique random filename suffix when saved.
+* Fix 		  - Prevented CSV export crashes for forms using Checkbox or Dropdown Likert answers.
+* Fix 		  - Improved security of file uploads.
+* Fix 		  - Improved security of date/time field initialization.
+* Enhance 	  - Live Preview with demo forms on the wordpress.org plugin page.
 
 = 3.6.6 - 27-11-2026 =
 * Tweak - Updated ThemeGrill SDK to version 1.0.6.
