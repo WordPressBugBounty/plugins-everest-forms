@@ -846,7 +846,7 @@ class EVF_Shortcode_Form {
 			}
 		}
 		$errors   = isset( evf()->task->errors[ $form_id ][ $field_id ] ) ? evf()->task->errors[ $form_id ][ $field_id ] : '';
-		$defaults   = ! in_array( $field['type'], array( 'file-upload', 'image-upload' ), true ) && isset($_POST['everest_forms']['form_fields'][$field_id]) && (! is_array($_POST['everest_forms']['form_fields'][$field_id]) && ! empty($_POST['everest_forms']['form_fields'][$field_id])) ? str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), wp_unslash( $_POST['everest_forms']['form_fields'][$field_id] ) ) : ''; // @codingStandardsIgnoreLine
+		$defaults   = ! in_array( $field['type'], array( 'file-upload', 'image-upload' ), true ) && evf_is_submitted_form( $form_id ) && isset($_POST['everest_forms']['form_fields'][$field_id]) && (! is_array($_POST['everest_forms']['form_fields'][$field_id]) && ! empty($_POST['everest_forms']['form_fields'][$field_id])) ? evf_encode_shortcode_brackets( wp_unslash( $_POST['everest_forms']['form_fields'][$field_id] ) ) : ''; // @codingStandardsIgnoreLine
 
 		/**
 		 *  Count the number of smart tags in the default value which contain form fields smart tag.
@@ -933,7 +933,17 @@ class EVF_Shortcode_Form {
 			$form_data
 		);
 
-		return apply_filters( 'everest_forms_field_properties', $properties, $field, $form_data );
+		$properties = apply_filters( 'everest_forms_field_properties', $properties, $field, $form_data );
+
+		if ( ! empty( $properties['inputs'] ) && is_array( $properties['inputs'] ) ) {
+			foreach ( $properties['inputs'] as $key => $input ) {
+				if ( isset( $input['attr']['value'] ) && is_string( $input['attr']['value'] ) ) {
+					$properties['inputs'][ $key ]['attr']['value'] = evf_encode_shortcode_brackets( $input['attr']['value'] );
+				}
+			}
+		}
+
+		return $properties;
 	}
 
 	/**
@@ -942,11 +952,14 @@ class EVF_Shortcode_Form {
 	 * @param array $atts Attributes.
 	 */
 	public static function output( $atts ) {
-		wp_enqueue_script( 'everest-forms' );
-
 		$form_id     = isset( $atts['id'] ) ? absint( $atts['id'] ) : 0;
 		$form_fields = evf_get_form_fields( $form_id );
 		$form_data   = EVF()->form->get( $form_id, array( 'content_only' => true ) );
+
+		if ( $form_id && ! empty( $form_data ) ) {
+			wp_enqueue_script( 'everest-forms' );
+		}
+
 		$form_fields = isset( $form_data['form_fields'] ) ? $form_data['form_fields'] : array();
 
 		foreach ( $form_fields as $form_field ) {
@@ -1308,7 +1321,7 @@ class EVF_Shortcode_Form {
 				do_action( 'everest_forms_frontend_output_success', $form_data );
 			} elseif ( $success && ! empty( $form_data ) && 'popup' === $message_display_location ) {
 				$form_atts['data']['message_location'] = $message_display_location;
-				$form_atts['data']['message']          = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_html( $message ) );
+				$form_atts['data']['message']          = evf_encode_shortcode_brackets( esc_html( $message ) );
 			}
 			// Adding the form state type. hide or reset
 			$form_atts['data']['form_state_type'] = $form_state_type;
